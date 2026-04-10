@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      String
+  createdAt DateTime @default(now())
+
+  photographer Photographer?
+  bookings     Booking[]
+  reviews      Review[]
+}
+
+model Photographer {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique
+  bio       String?
+  price     Int
+  rating    Float    @default(0)
+  createdAt DateTime @default(now())
+
+  user      User       @relation(fields: [userId], references: [id])
+  portfolio Portfolio[]
+  bookings  Booking[]
+  reviews   Review[]
+}
+model Portfolio {
+  id             Int      @id @default(autoincrement())
+  photographerId Int
+  imageUrl       String
+  createdAt      DateTime @default(now())
+
+  photographer Photographer @relation(fields: [photographerId], references: [id])
+}
+
+model Booking {
+  id             Int      @id @default(autoincrement())
+  clientId       Int
+  photographerId Int
+  bookingDate    DateTime
+  status         String
+  createdAt      DateTime @default(now())
+
+  client       User         @relation(fields: [clientId], references: [id])
+  photographer Photographer @relation(fields: [photographerId], references: [id])
+}
+
+model Review {
+  id             Int      @id @default(autoincrement())
+  clientId       Int
+  photographerId Int
+  rating         Int
+  comment        String?
+  createdAt      DateTime @default(now())
+
+  client       User         @relation(fields: [clientId], references: [id])
+  photographer Photographer @relation(fields: [photographerId], references: [id])
+}
